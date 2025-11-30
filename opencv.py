@@ -50,18 +50,18 @@ def send_last():
     send_serial(1, prev_state[0], prev_state[1])
 
 # returns true when qr is scanned
-def scan_qr(frame):
+def scan_qr(gray):
     global qr_scanned
     
     if qr_scanned:
         return False
 
     try:
-        data, bbox, _ = qr.detectAndDecode(frame)
+        ret, _ = qr.detect(gray)
     except:
         pass
 
-    if bbox is not None and bbox.size >= 8:
+    if ret:
         qr_scanned = True
         return True
     return False
@@ -70,7 +70,7 @@ def process_frame(frame):
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     _, binary = cv2.threshold(gray, 60, 255, cv2.THRESH_BINARY_INV)
 
-    if scan_qr(binary):
+    if scan_qr(gray):
         send_serial(0, 0, 0)
         time.sleep(3)
         return (None, None)
